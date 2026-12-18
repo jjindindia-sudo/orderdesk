@@ -127,8 +127,21 @@
       <div class="${isErr ? "err" : "ok"}" id="siMsg" role="alert">${esc(msg || "")}</div>
       <button class="btn primary" type="submit" id="siBtn">Sign in</button>
       <button class="linkbtn" type="button" id="siForgot">Forgot password?</button>
+      <button class="linkbtn" type="button" id="siNew">First time here? Create your login</button>
     </form>`);
     setTimeout(() => $("siEmail") && $("siEmail").focus(), 30);
+  }
+  function signUpView(msg, isErr) {
+    showAuth(`<form id="fSignUp" novalidate>
+      <h1 style="font-size:1.3rem">Create your login</h1>
+      <p class="muted" style="margin:0">Use your work email. Only emails on the OrderDesk staff list can see orders.</p>
+      <div class="field"><label for="suEmail">Work email</label><input class="input" id="suEmail" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="suPass">Choose a password</label><input class="input" id="suPass" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="${isErr ? "err" : "ok"}" id="suMsg" role="alert">${esc(msg || "")}</div>
+      <button class="btn primary" type="submit" id="suBtn">Create login</button>
+      <button class="linkbtn" type="button" id="suBack">Back to sign in</button>
+    </form>`);
+    setTimeout(() => $("suEmail") && $("suEmail").focus(), 30);
   }
   function setPasswordView(msg) {
     showAuth(`<form id="fSetPass" novalidate>
@@ -172,6 +185,16 @@
       if (error) { $("siBtn").disabled = false; $("siMsg").className = "err"; $("siMsg").textContent = "Wrong email or password."; return; }
       enter(data.session);
     }
+    if (e.target.id === "fSignUp") {
+      e.preventDefault();
+      const email = $("suEmail").value.trim().toLowerCase(), password = $("suPass").value;
+      if (!email || password.length < 8) { $("suMsg").className = "err"; $("suMsg").textContent = "Enter your email and a password of at least 8 characters."; return; }
+      $("suBtn").disabled = true;
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+      if (error) { $("suBtn").disabled = false; $("suMsg").className = "err"; $("suMsg").textContent = error.message; return; }
+      if (data.session) { enter(data.session); return; }
+      $("suMsg").className = "ok"; $("suMsg").textContent = "Check your inbox and click the confirmation link, then sign in here.";
+    }
     if (e.target.id === "fSetPass") {
       e.preventDefault();
       const p = $("spPass").value, p2 = $("spPass2").value;
@@ -192,6 +215,8 @@
       $("siMsg").className = "ok"; $("siMsg").textContent = "If that email has an account, a reset link is on its way.";
     }
     if (e.target.id === "soBtn") signOut();
+    if (e.target.id === "siNew") signUpView();
+    if (e.target.id === "suBack") signInView();
   });
 
   window.ODStore = {
