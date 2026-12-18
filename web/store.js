@@ -193,6 +193,7 @@
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
       if (error) { $("suBtn").disabled = false; $("suMsg").className = "err"; $("suMsg").textContent = error.message; return; }
       if (data.session) { enter(data.session); return; }
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { $("suBtn").disabled = false; $("suMsg").className = "err"; $("suMsg").textContent = "This email already has a login (the same one you use for the JJ ERP). Go back and sign in with that password, or tap Forgot password to set a new one."; return; }
       $("suMsg").className = "ok"; $("suMsg").textContent = "Check your inbox and click the confirmation link, then sign in here.";
     }
     if (e.target.id === "fSetPass") {
