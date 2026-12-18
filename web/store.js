@@ -227,6 +227,17 @@
         if (event === "PASSWORD_RECOVERY") { needPassword = true; setPasswordView(); return; }
         if (event === "SIGNED_OUT") { started = false; signInView(); }
       });
+      const qp = new URLSearchParams(location.search);
+      const th = qp.get("token_hash"), tt = qp.get("type");
+      if (th && (tt === "recovery" || tt === "invite" || tt === "signup" || tt === "email")) {
+        history.replaceState(null, "", location.pathname);
+        sb.auth.verifyOtp({ token_hash: th, type: tt }).then(({ data, error }) => {
+          if (error || !data.session) { signInView("That link has expired or was already used. Ask for a new one.", true); return; }
+          if (tt === "recovery" || tt === "invite") { needPassword = true; setPasswordView(); return; }
+          enter(data.session);
+        });
+        return;
+      }
       sb.auth.getSession().then(({ data }) => enter(data.session));
     }
   };
