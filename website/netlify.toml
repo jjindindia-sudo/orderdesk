@@ -1,0 +1,20 @@
+# jjindustries.in, served from this folder. OrderDesk has its own settings in the repository root.
+[build]
+  publish = "."
+
+# Addresses that were in the old sitemap but did not work
+[[redirects]]
+  from = "/industries/pharma-plants"
+  to = "/industries/pharmaceutical"
+  status = 301
+[[redirects]]
+  from = "/services/testing-fat"
+  to = "/services/inspection-testing"
+  status = 301
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
